@@ -1,49 +1,50 @@
 # DEADCLICK
 
-Fast-paced geometric shooting game. Point, click, destroy.
+Fast-paced geometric shooting game with adaptive controls, weapons and Boss Rush.
 
-**Play live:** open `index.html` in any modern browser (or use GitHub Pages).
+**Play:** open `index.html` in any modern browser (works offline).
+
+## Controls
+
+### PC
+- **Mouse** — aim
+- **Left click / hold** — shoot
+- **Mouse wheel** — change weapon
+- **Right click** — ADS (zoom)
+- **P / Esc** — pause
+
+### Mobile / Touch
+- **Left side** — Virtual Joystick (aim offset / future movement)
+- **Right side** — Drag to move the crosshair (aim zone)
+- **Hold on right** — auto-fire
+- Zones never mix (left = joystick only, right = aim only)
 
 ## Modes
 
 | Mode | Description |
 |------|-------------|
-| **Endless Destruction** | 3 lives, rising difficulty, wave system |
-| **Precision** | 30 bullets. Center hits score way more |
-| **Time Attack** | 60 seconds |
-| **Combo** | 45 seconds — don't miss |
+| Endless Destruction | 3 lives, waves, rising difficulty |
+| Precision | 30 bullets, center hits score more |
+| Time Attack | 60 seconds |
+| Combo | 45 seconds, don't miss |
+| **Boss Rush** | Fight sequential bosses with intros and phases |
 
-## Controls
+## Weapons
 
-- **Mouse** — aim
-- **Left click / hold** — shoot (auto-fire in Endless & Time)
-- **P / Pause button** — pause
-- Touch devices supported (tap to shoot)
+- **Pulse** — balanced, default
+- **Scatter** — wider spread, good for groups
+- **Rail** — slower, high damage, perfect for bosses
 
-## What's improved in this version
+Scroll the mouse wheel (PC) or use the weapon button on mobile to switch.
 
-- Centralized `CONFIG` object (no more magic numbers everywhere)
-- Expanded trajectory system (spiral, figure-8, zigzag, pulse...)
-- Hitstop + stronger screen shake on kills
-- Wave-based spawning in Endless mode
-- Animated crosshair + perfect-hit feedback
-- Better particle & audio feedback
-- Cleaner code sections and comments
-- Quality toggle + dynamic resolution scaling
+## Bosses
+
+First boss: **NEXUS** — a prismatic entity with multiple phases, projectile patterns and charge attacks.
 
 ## Structure
 
-```
-DEADCLICK/
-├── index.html          # Full game (single file)
-├── README.md
-└── (future) src/       # If we split into modules later
-```
-
-## Local development
-
-Just open `index.html`. No build step required.
+Single-file game (`index.html`). Download the ZIP → extract → open `index.html` and it runs fully offline.
 
 ## License
 
-MIT — do whatever you want.
+MIT
