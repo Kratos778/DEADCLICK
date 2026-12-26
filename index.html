@@ -11,17 +11,21 @@
     <main id="app">
       <section id="start-screen" class="start-screen">
         <div class="brand-mark">DC<span>//</span>FPS</div>
-        <p class="eyebrow">COMBAT SIMULATION · BUILD 0.1</p>
+        <p class="eyebrow">COMBAT SIMULATION · BUILD 0.2</p>
         <h1>DEAD<span>CLICK</span></h1>
         <p class="subtitle">Entra na arena. Aprende o ritmo. Sobrevive.</p>
         <button id="start-button" class="primary-button">INICIAR PROTÓTIPO <span>↗</span></button>
-        <p class="controls-hint">WASD mover <i>·</i> Rato olhar <i>·</i> Clique disparar <i>·</i> ESC pausar</p>
+        <p class="controls-hint">WASD mover · Shift correr · Rato olhar · Clique disparar · Botão direito ADS · R recarregar · 1/2 trocar arma</p>
       </section>
       <div id="game-ui" class="game-ui hidden">
-        <div class="topline"><span>DEADCLICK <b>// FPS</b></span><span id="status">ARENA 01 · ONLINE</span></div>
+        <div class="topline"><span>DEADCLICK <b>// FPS</b></span><span id="status">ARENA 01 · COMBAT TEST</span></div>
         <div class="hud-left"><small>ALVOS NEUTRALIZADOS</small><strong id="score">000</strong></div>
         <div class="crosshair"><i></i><i></i><i></i><i></i><b></b></div>
-        <div class="hud-bottom"><span>VITALIDADE <b>100</b></span><span id="ammo">12 <small>/ 12</small></span></div>
+        <div class="hud-bottom">
+          <span>VITALIDADE <b>100</b></span>
+          <span class="weapon-info"><small id="aim-state">HIP FIRE</small><strong id="weapon-name">DC-9 PISTOL</strong></span>
+          <span id="ammo">12 <small>/ 060</small></span>
+        </div>
         <div id="toast" class="toast">BOM JOGO</div>
       </div>
       <div id="game-canvas"></div>
