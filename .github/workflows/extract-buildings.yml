@@ -1,0 +1,55 @@
+name: Import Kenney modular buildings
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "kenney_modular-buildings.zip"
+      - ".github/workflows/extract-buildings.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extract-assets:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract GLB models, textures and license
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f kenney_modular-buildings.zip
+          mkdir -p /tmp/kenney-buildings public/assets/buildings/textures
+          unzip -q kenney_modular-buildings.zip -d /tmp/kenney-buildings
+          cp /tmp/kenney-buildings/"Models/GLB format/"*.glb public/assets/buildings/
+          cp /tmp/kenney-buildings/"Models/GLB format/Textures/"* public/assets/buildings/textures/
+          cp /tmp/kenney-buildings/License.txt public/assets/buildings/LICENSE.txt
+          cat > public/assets/buildings/README.md <<'EOF'
+          # Kenney Modular Buildings
+
+          Imported from the Kenney Modular Buildings 2.1 asset pack.
+
+          - 108 GLB models
+          - GLB texture assets
+          - License: Creative Commons Zero (CC0)
+
+          The assets may be used for personal, educational, and commercial projects.
+          Crediting Kenney is appreciated but not required. See LICENSE.txt.
+          EOF
+          echo "Imported $(find public/assets/buildings -maxdepth 1 -name '*.glb' | wc -l) GLB models."
+
+      - name: Commit extracted assets
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/assets/buildings
+          if git diff --cached --quiet; then
+            echo "No asset changes to commit."
+          else
+            git commit -m "Add Kenney modular building assets"
+            git push
+          fi
