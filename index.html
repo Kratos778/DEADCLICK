@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="pt">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#080b10" />
+    <meta name="description" content="DEADCLICK FPS — protótipo de jogo de ação 3D." />
+    <title>DEADCLICK FPS</title>
+  </head>
+  <body>
+    <main id="app">
+      <section id="start-screen" class="start-screen">
+        <div class="brand-mark">DC<span>//</span>FPS</div>
+        <p class="eyebrow">COMBAT SIMULATION · BUILD 0.1</p>
+        <h1>DEAD<span>CLICK</span></h1>
+        <p class="subtitle">Entra na arena. Aprende o ritmo. Sobrevive.</p>
+        <button id="start-button" class="primary-button">INICIAR PROTÓTIPO <span>↗</span></button>
+        <p class="controls-hint">WASD mover <i>·</i> Rato olhar <i>·</i> Clique disparar <i>·</i> ESC pausar</p>
+      </section>
+      <div id="game-ui" class="game-ui hidden">
+        <div class="topline"><span>DEADCLICK <b>// FPS</b></span><span id="status">ARENA 01 · ONLINE</span></div>
+        <div class="hud-left"><small>ALVOS NEUTRALIZADOS</small><strong id="score">000</strong></div>
+        <div class="crosshair"><i></i><i></i><i></i><i></i><b></b></div>
+        <div class="hud-bottom"><span>VITALIDADE <b>100</b></span><span id="ammo">12 <small>/ 12</small></span></div>
+        <div id="toast" class="toast">BOM JOGO</div>
+      </div>
+      <div id="game-canvas"></div>
+    </main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
