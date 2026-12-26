@@ -27,6 +27,25 @@ jobs:
         run: npm install
       - name: Build production prototype
         run: npm run build
+      - name: Verify portable package contents
+        shell: bash
+        run: |
+          test -s dist/index.html
+          test -d dist/assets
+          test -s dist/assets/buildings/LICENSE.txt
+          glb_count=$(find dist/assets/buildings -maxdepth 1 -type f -name '*.glb' | wc -l)
+          echo "GLB models included: $glb_count"
+          test "$glb_count" -eq 108
+          if grep -Eiq '(C:\\\\DEADCLICK|file:///|/home/runner/)' dist/index.html; then
+            echo "Found a machine-specific path in the built HTML."
+            exit 1
+          fi
+          cat > dist/PORTABLE-MANIFEST.txt <<EOF
+          DEADCLICK PORTABLE BUILD
+          This package is self-contained and can be extracted to any folder.
+          All runtime files are served relative to this folder by the included launcher.
+          Included Kenney GLB models: $glb_count
+          EOF
       - name: Add Windows one-click launcher
         shell: pwsh
         run: |
