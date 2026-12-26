@@ -1,0 +1,52 @@
+name: Build DEADCLICK prototype
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'README.md'
+      - 'public/assets/buildings/**'
+      - 'kenney_modular-buildings.zip'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install
+      - name: Build production prototype
+        run: npm run build
+      - name: Add test instructions
+        run: |
+          cat > dist/LEIA-ANTES-DE-TESTAR.txt <<'EOF'
+          DEADCLICK — PROTÓTIPO INICIAL
+          
+          Abra index.html através de um servidor web local.
+          Não abra o HTML diretamente pelo gestor de ficheiros: o protótipo usa módulos JavaScript.
+          
+          Controlos previstos para PC:
+          WASD mover | Shift correr | rato olhar
+          clique esquerdo ação | botão direito ADS
+          R recarregar | 1/2 alternar equipamento | Esc pausar
+          
+          Este é um protótipo técnico. Lobby, mapas completos, colisões avançadas,
+          editor de HUD, áudio e progressão ainda não estão concluídos.
+          EOF
+      - name: Upload test ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: DEADCLICK-prototipo-inicial
+          path: dist/
+          if-no-files-found: error
+          retention-days: 14
