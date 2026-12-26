@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { Input } from './Input.js';
+import { Enemy } from './Enemy.js';
 
 const WEAPONS = [
   { name: 'DC-9 PISTOL', magazine: 12, reserve: 60, damage: 1, interval: 280, reload: 1050, recoil: 0.012, spread: 0.0025, adsFov: 55 },
@@ -40,6 +41,9 @@ export class Game {
     this.input.onWeaponSwitch = (index) => this.switchWeapon(index);
 
     this.targets = [];
+    this.enemies = [];
+    this.pulses = [];
+    this.health = 100;
     this.score = 0;
     this.weaponIndex = 0;
     this.weapon = { ...WEAPONS[0] };
@@ -88,6 +92,7 @@ export class Game {
       pillar.position.set(i*8,1.6,-18); this.scene.add(pillar);
     }
     this.spawnTargets();
+    this.spawnEnemies();
   }
 
   spawnTargets() {
@@ -105,6 +110,34 @@ export class Game {
       group.position.set(...position); group.userData.targetIndex=index; group.userData.baseY=position[1];
       this.scene.add(group); this.targets.push(group);
     });
+  }
+
+  spawnEnemies() {
+    const roster = [
+      ['scout', [-10, -10]],
+      ['striker', [-5, -17]],
+      ['scout', [6, -14]],
+      ['sentinel', [12, -18]]
+    ];
+    roster.forEach(([type, position], index) => {
+      this.enemies.push(new Enemy(this.scene, type, position, index));
+    });
+  }
+
+  spawnPulse(from, to) {
+    const material = new THREE.MeshBasicMaterial({ color: 0xff9d57 });
+    const mesh = new THREE.Mesh(new THREE.SphereGeometry(0.13, 8, 8), material);
+    mesh.position.copy(from);
+    this.scene.add(mesh);
+    const direction = to.clone().sub(from).normalize();
+    this.pulses.push({ mesh, direction, life: 0.9 });
+  }
+
+  damagePlayer() {
+    this.health = Math.max(0, this.health - 8);
+    this.callbacks.onHealth?.(this.health);
+    this.callbacks.onToast?.(this.health > 0 ? 'IMPACTO RECEBIDO' : 'SIMULAÇÃO TERMINADA');
+    if (this.health === 0) this.pause();
   }
 
   emitWeapon() {
@@ -146,7 +179,8 @@ export class Game {
     this.recoilKick += this.weapon.recoil * (this.isAiming ? 0.55 : 1);
     this.pitch = THREE.MathUtils.clamp(this.pitch + this.weapon.recoil * (this.isAiming ? 0.55 : 1), -1.35, 1.35);
     this.raycaster.setFromCamera(new THREE.Vector2((Math.random()-0.5)*this.weapon.spread,(Math.random()-0.5)*this.weapon.spread),this.camera);
-    const hits = this.raycaster.intersectObjects(this.targets,true);
+    const hitObjects = [...this.targets, ...this.enemies.map(enemy => enemy.group)];
+    const hits = this.raycaster.intersectObjects(hitObjects,true);
     if (hits.length) {
       let object = hits[0].object;
       while (object.parent && !this.targets.includes(object)) object = object.parent;
@@ -155,6 +189,17 @@ export class Game {
         this.targets = this.targets.filter(target=>target!==object);
         this.score++; this.callbacks.onScore?.(this.score);
         this.callbacks.onToast?.('ALVO NEUTRALIZADO');
+      } else {
+        const enemy = this.enemies.find(item => item.group === object);
+        if (enemy && enemy.damage(this.weapon.damage)) {
+          enemy.dispose();
+          this.enemies = this.enemies.filter(item => item !== enemy);
+          this.score += 3;
+          this.callbacks.onScore?.(this.score);
+          this.callbacks.onToast?.('UNIDADE DESATIVADA +3');
+        } else if (enemy) {
+          this.callbacks.onToast?.('UNIDADE ATINGIDA');
+        }
       }
     }
     this.emitWeapon();
@@ -197,6 +242,23 @@ export class Game {
       target.position.y = target.userData.baseY + Math.sin(performance.now()*0.0015+target.userData.targetIndex)*0.18;
       target.rotation.y += delta*0.65;
       target.rotation.x += delta*0.2;
+    }
+    const playerPosition = this.camera.position.clone();
+    for (const enemy of this.enemies) {
+      enemy.update(delta, playerPosition, (from, to) => this.spawnPulse(from, to));
+    }
+    for (let i = this.pulses.length - 1; i >= 0; i--) {
+      const pulse = this.pulses[i];
+      const step = Math.min(delta, pulse.life);
+      pulse.mesh.position.addScaledVector(pulse.direction, 13 * step);
+      pulse.life -= delta;
+      if (pulse.life <= 0 || pulse.mesh.position.distanceTo(playerPosition) < 0.7) {
+        if (pulse.mesh.position.distanceTo(playerPosition) < 0.7) this.damagePlayer();
+        this.scene.remove(pulse.mesh);
+        pulse.mesh.geometry.dispose();
+        pulse.mesh.material.dispose();
+        this.pulses.splice(i, 1);
+      }
     }
   }
 
