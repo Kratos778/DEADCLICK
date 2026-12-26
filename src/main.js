@@ -14,6 +14,7 @@ const aimElement = document.querySelector('#aim-state');
 
 const game = new Game(mount, {
   onScore: (score) => { scoreElement.textContent = String(score).padStart(3, '0'); },
+  onHealth: (health) => { document.querySelector('#health-value').textContent = String(health); },
   onWeapon: ({ name, ammo, reserve, aiming }) => {
     weaponElement.textContent = name;
     ammoElement.innerHTML = `${String(ammo).padStart(2, '0')} <small>/ ${String(reserve).padStart(3, '0')}</small>`;
