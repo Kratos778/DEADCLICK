@@ -36,7 +36,7 @@ export class Game {
     };
     this.input.onShoot = () => this.shoot();
     this.input.onReload = () => this.reload();
-    this.input.onAim = (active) => { this.isAiming = active; };
+    this.input.onAim = (active) => { this.isAiming = active; this.emitWeapon(); };
     this.input.onWeaponSwitch = (index) => this.switchWeapon(index);
 
     this.targets = [];
