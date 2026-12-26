@@ -183,7 +183,7 @@ export class Game {
     const hits = this.raycaster.intersectObjects(hitObjects,true);
     if (hits.length) {
       let object = hits[0].object;
-      while (object.parent && !this.targets.includes(object)) object = object.parent;
+      while (object.parent && !this.targets.includes(object) && !this.enemies.some(item => item.group === object)) object = object.parent;
       if (this.targets.includes(object)) {
         this.scene.remove(object);
         this.targets = this.targets.filter(target=>target!==object);
