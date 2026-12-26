@@ -24,6 +24,15 @@ export class Game {
     this.container.appendChild(this.renderer.domElement);
 
     this.input = new Input(this.renderer.domElement);
+    this.input.onLook = (dx, dy) => {
+      this.yaw -= dx * 0.0022;
+      this.pitch = THREE.MathUtils.clamp(this.pitch - dy * 0.0022, -1.35, 1.35);
+      this.camera.rotation.order = 'YXZ';
+      this.camera.rotation.y = this.yaw;
+      this.camera.rotation.x = this.pitch;
+    };
+    this.input.onShoot = () => this.shoot();
+    this.input.onReload = () => this.reload();
     this.targets = [];
     this.score = 0;
     this.ammo = 12;
@@ -166,6 +175,9 @@ export class Game {
     this.camera.position.x = THREE.MathUtils.clamp(this.camera.position.x, -20, 20);
     this.camera.position.z = THREE.MathUtils.clamp(this.camera.position.z, -20, 20);
     this.camera.position.y = 1.7;
+    this.camera.rotation.order = 'YXZ';
+    this.camera.rotation.y = this.yaw;
+    this.camera.rotation.x = this.pitch;
 
     for (const target of this.targets) {
       target.position.y = target.userData.baseY + Math.sin(performance.now() * 0.0015 + target.userData.targetIndex) * 0.18;
