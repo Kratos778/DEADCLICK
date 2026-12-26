@@ -27,18 +27,79 @@ jobs:
         run: npm install
       - name: Build production prototype
         run: npm run build
+      - name: Add Windows one-click launcher
+        shell: pwsh
+        run: |
+          @'
+          @echo off
+          cd /d "%~dp0"
+          powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0Start-DEADCLICK.ps1"
+          '@ | Set-Content -Encoding ASCII dist/INICIAR-DEADCLICK.bat
+          @'
+          $ErrorActionPreference = "Stop"
+          $root = [IO.Path]::GetFullPath($PSScriptRoot)
+          $listener = [Net.HttpListener]::new()
+          $listener.Prefixes.Add("http://localhost:8765/")
+          try {
+            $listener.Start()
+            Start-Process "http://localhost:8765/"
+            Write-Host "DEADCLICK ativo em http://localhost:8765/"
+            Write-Host "Mantem esta janela aberta. Pressiona Ctrl+C para terminar."
+            while ($listener.IsListening) {
+              $context = $listener.GetContext()
+              try {
+                $relative = [Uri]::UnescapeDataString($context.Request.Url.AbsolutePath.TrimStart('/'))
+                if ([string]::IsNullOrWhiteSpace($relative)) { $relative = "index.html" }
+                $target = [IO.Path]::GetFullPath((Join-Path $root $relative))
+                if (-not $target.StartsWith($root + [IO.Path]::DirectorySeparatorChar, [StringComparison]::OrdinalIgnoreCase) -and $target -ne (Join-Path $root "index.html")) {
+                  $context.Response.StatusCode = 403
+                  $context.Response.Close()
+                  continue
+                }
+                if (-not (Test-Path -LiteralPath $target -PathType Leaf)) {
+                  $context.Response.StatusCode = 404
+                  $context.Response.Close()
+                  continue
+                }
+                $ext = [IO.Path]::GetExtension($target).ToLowerInvariant()
+                $mime = switch ($ext) {
+                  ".html" { "text/html; charset=utf-8" }
+                  ".js" { "text/javascript; charset=utf-8" }
+                  ".css" { "text/css; charset=utf-8" }
+                  ".json" { "application/json" }
+                  ".glb" { "model/gltf-binary" }
+                  ".png" { "image/png" }
+                  ".jpg" { "image/jpeg" }
+                  ".svg" { "image/svg+xml" }
+                  ".woff2" { "font/woff2" }
+                  default { "application/octet-stream" }
+                }
+                $bytes = [IO.File]::ReadAllBytes($target)
+                $context.Response.ContentType = $mime
+                $context.Response.ContentLength64 = $bytes.Length
+                $context.Response.OutputStream.Write($bytes, 0, $bytes.Length)
+                $context.Response.Close()
+              } catch {
+                try { $context.Response.StatusCode = 500; $context.Response.Close() } catch {}
+              }
+            }
+          } finally {
+            $listener.Stop()
+            $listener.Close()
+          }
+          '@ | Set-Content -Encoding UTF8 dist/Start-DEADCLICK.ps1
       - name: Add test instructions
         run: |
           cat > dist/LEIA-ANTES-DE-TESTAR.txt <<'EOF'
           DEADCLICK — PROTÓTIPO INICIAL
           
-          Abra index.html através de um servidor web local.
-          Não abra o HTML diretamente pelo gestor de ficheiros: o protótipo usa módulos JavaScript.
+          1. Extrai TODO o conteúdo do ZIP para uma pasta normal.
+          2. Faz duplo clique em INICIAR-DEADCLICK.bat.
+          3. O navegador abre automaticamente em http://localhost:8765/
+          4. Mantém a janela preta aberta enquanto jogas.
+          5. Para fechar o servidor, volta à janela preta e pressiona Ctrl+C.
           
-          Controlos previstos para PC:
-          WASD mover | Shift correr | rato olhar
-          clique esquerdo ação | botão direito ADS
-          R recarregar | 1/2 alternar equipamento | Esc pausar
+          Não abras index.html diretamente: o jogo usa módulos JavaScript e precisa de servidor local.
           
           Este é um protótipo técnico. Lobby, mapas completos, colisões avançadas,
           editor de HUD, áudio e progressão ainda não estão concluídos.
