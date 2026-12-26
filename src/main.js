@@ -1,4 +1,5 @@
 import './style.css';
+import './combat.css';
 import { Game } from './game/Game.js';
 
 const mount = document.querySelector('#game-canvas');
